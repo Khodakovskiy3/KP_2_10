@@ -1,0 +1,28 @@
+.user-component {
+  padding: 1rem;
+  background-color: #f9fafb;
+  border-left: 1px solid #e5e7eb;
+  overflow-y: auto;
+  min-width: 250px;
+}
+
+.user-list {
+  margin-top: 1rem;
+}
+
+.user-item {
+  padding: 0.5rem;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.kick-button {
+  color: #ef4444;
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-weight: bold;
+}
+
+.kick-button:hover {
+  color: #dc2626;
+}

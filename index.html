@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Matrix Chat</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js" defer></script>
+  <link rel="stylesheet" href="index.css">
+  <link rel="stylesheet" href="login/login.css">
+  <link rel="stylesheet" href="sidebar/sidebar.css">
+  <link rel="stylesheet" href="chat/chat.css">
+  <link rel="stylesheet" href="user/user.css">
+</head>
+<body class="index-container bg-gray-100 flex justify-center">
+  <div x-data="chatApp()" class="flex w-full">
+    <!-- Контейнер для сайдбару -->
+    <div id="sidebar-container"></div>
+    
+    <!-- Контейнер для основної області чату -->
+    <div class="chat-area p-4 flex flex-col flex-1">
+      <!-- Контейнер для логіну -->
+      <div id="login-container"></div>
+      
+      <!-- Контейнер для чату -->
+      <div id="chat-container" class="chat-container flex-1"></div>
+
+      <!-- Контейнер для користувачів -->
+      <div id="user-container"></div>
+    </div>
+  </div>
+
+  <!-- Блок для тестування сповіщень -->
+  <div class="fixed bottom-4 right-4">
+    <button onclick="testNotification()" class="bg-blue-500 text-white p-2 rounded">
+      Test Notification
+    </button>
+  </div>
+
+  <script src="login/login.js"></script>
+  <script src="sidebar/sidebar.js"></script>
+  <script src="chat/chat.js"></script>
+  <script src="user/user.js"></script>
+
+  <script>
+    // Запитуємо дозвіл при першому вході
+    document.addEventListener('DOMContentLoaded', () => {
+      console.log('DOM loaded - requesting notification permission');
+      
+      // У Safari потрібно запитувати дозвіл тільки після взаємодії користувача
+      const requestNotificationPermission = () => {
+        if (Notification.permission === 'default') {
+          Notification.requestPermission().then(permission => {
+            console.log('Notification permission:', permission);
+          }).catch(err => {
+            console.error('Error requesting notification permission:', err);
+          });
+        }
+      };
+
+      // Запитуємо дозвіл при кліку на сторінці (для Safari)
+      document.addEventListener('click', requestNotificationPermission, { once: true });
+
+      // Функція для копіювання в буфер обміну
+      window.copyToClipboard = function(text) {
+        navigator.clipboard.writeText(text).then(() => {
+          alert('Copied to clipboard!');
+        }).catch(err => {
+          console.error('Copy failed:', err);
+          // Fallback для Safari
+          const textArea = document.createElement('textarea');
+          textArea.value = text;
+          document.body.appendChild(textArea);
+          textArea.select();
+          document.execCommand('copy');
+          document.body.removeChild(textArea);
+          alert('Copied to clipboard!');
+        });
+      };
+
+      // Завантаження компонентів з правильних шляхів
+      Promise.all([
+        fetch('./login/login.html').then(r => r.text()),
+        fetch('./sidebar/sidebar.html').then(r => r.text()),
+        fetch('./chat/chat.html').then(r => r.text()),
+        fetch('./user/user.html').then(r => r.text())
+      ]).then(([loginHtml, sidebarHtml, chatHtml, userHtml]) => {
+        document.getElementById('login-container').innerHTML = loginHtml;
+        document.getElementById('sidebar-container').innerHTML = sidebarHtml;
+        document.getElementById('chat-container').innerHTML = chatHtml;
+        document.getElementById('user-container').innerHTML = userHtml;
+        console.log('All components loaded successfully');
+      }).catch(error => {
+        console.error('Error loading components:', error);
+      });
+    });
+
+    // Функція для тестування сповіщень
+    function testNotification() {
+      console.log('Test notification button clicked');
+      
+      // Різні способи отримання Alpine.js додатку для різних браузерів
+      let app;
+      const alpineElement = document.querySelector('[x-data]');
+      
+      if (alpineElement && alpineElement.__x) {
+        app = alpineElement.__x.$data;
+      } else if (alpineElement && alpineElement._x_dataStack) {
+        app = alpineElement._x_dataStack[0];
+      }
+      
+      if (app && typeof app.showDesktopNotification === 'function' && typeof app.playNotificationSound === 'function') {
+        console.log('App found, testing notifications...');
+        
+        // Тестуємо звук
+        app.playNotificationSound();
+        
+        // Тестуємо сповіщення
+        const testMessage = 'This is a test notification from Safari!';
+        const testSender = app.userId || 'test-user';
+        
+        app.showDesktopNotification(testSender, testMessage);
+        
+      } else {
+        console.error('App not found or notification functions not available');
+        console.log('Available app:', app);
+        
+        // Альтернативний тест сповіщень
+        if (Notification.permission === 'granted') {
+          new Notification('Test Notification', {
+            body: 'This is a direct test notification',
+            icon: './assets/messenger.png'
+          });
+        } else {
+          alert('Notification permission not granted. Please allow notifications and try again.');
+        }
+      }
+    }
+
+    function chatApp() {
+      return {
+        username: '',
+        password: '',
+        accessToken: '',
+        userId: '',
+        roomId: '',
+        currentRoomId: '',
+        joinRoomId: '',
+        newRoomName: '',
+        newRoomId: '',
+        rooms: [],
+        messages: [],
+        newMessage: '',
+        inviteUser: '',
+        error: '',
+        lastSyncToken: '',
+        roomMembers: [],
+        editMode: null,        
+        editText: '',          
+        login,
+        createRoom,
+        fetchRoomsWithNames,
+        joinRoom,
+        inviteUserToRoom,
+        getRoomName,
+        switchRoom,
+        sendMessage,
+        fetchMessages,
+        fetchRoomMembers,
+        leaveRoom,
+        kickUser,
+        startEdit,
+        cancelEdit,
+        saveEdit,
+        deleteMessage,
+        showDesktopNotification,
+        playNotificationSound
+      }
+    }
+  </script>
+</body>
+</html>
